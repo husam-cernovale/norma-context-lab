@@ -14,8 +14,10 @@ const escapeRegExp=s=>s.replace(/[.*+?^\u0024{}()|[\]\\]/g,'\\$&');
 function referencedIds(text,ids){
   const found=[];
   for(const id of ids){
-    const key=escapeRegExp(id), bracketed=new RegExp('\\[\\s*'+key+'\\s*\\]','iu');
-    const cued=new RegExp('(?:\\b(?:see|refer(?:red)?\\s+to|source|details\\s+in)\\b|(?:راجع|انظر|المصدر|المرجع|مرجع|تفاصيل\\s+في|موضح\\s+في|كما\\s+ورد\\s+في))[^\\n]{0,32}\\b'+key+'\\b','iu');
+    const key=escapeRegExp(id), normalizedKey=escapeRegExp(normalize(id));
+    const bracketed=new RegExp('\\[\\s*'+key+'\\s*\\]','iu');
+    const idToken='(?:^|[^\\p{L}\\p{N}_-])'+normalizedKey+'(?=$|[^\\p{L}\\p{N}_-])';
+    const cued=new RegExp('(?:\\b(?:see|refer(?:red)?\\s+to|source|details\\s+in)\\b|(?:راجع|انظر|المصدر|المرجع|مرجع|تفاصيل\\s+في|موضح\\s+في|كما\\s+ورد\\s+في))[^\\n]{0,32}'+idToken,'iu');
     if(bracketed.test(text)||cued.test(normalize(text)))found.push(id);
   }
   return found;
