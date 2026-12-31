@@ -19,3 +19,10 @@ Read the original `eval-v01/protocol.md`, extension note, `restored-protocol.md`
 No real customer data, no independent holdout, weak small-model baselines, prompt-schema bias toward answer A, 28 output-length stops, and no representative billing or latency measurement. Source IDs do not establish truth or entailment. The Qwen 1.5B run was exploratory; the 12 diagnostic runs had oracle evidence, not an improved product. Inspired by published evaluation principles from [OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) and [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests), not their internal tests or an endorsement.
 
 Next: recover cross-references/semantic synonyms, fail open on ambiguity, freeze independent bilingual cases, improve output schema and evaluate larger models with human review before any automatic deployment.
+
+## Targeted selector regression (30 December 2026)
+
+Four new, independent synthetic cases isolate the previously observed failure modes: an English reimbursement query against refund evidence, an Arabic استرجاع query against استرداد evidence, an English source reference, and a two-hop Arabic reference chain. The baseline is the v0.1 lexical selector in the preceding section. Required evidence retention rose from 4/7 to 7/7 source blocks. Across these cases, the sum of serialized context tokens fell from 2,396 to 520 (78.30%); the two synonym-only cases now omit unrelated distractors, while the reference cases retain their linked evidence. Counts use the same local o200k_base tokenizer and include prompt serialization.
+
+This is a targeted regression check on four hand-authored examples, not a holdout benchmark or a general accuracy claim. A separate regression confirms that if following references would exceed the budget, Norma retains full context and switches to manual review. Run node --test test.mjs to check the selector and node eval-followup.mjs to reproduce the token and evidence-retention comparison.
+
